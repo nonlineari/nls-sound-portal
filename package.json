@@ -28,7 +28,8 @@
     "./useSoundPortal": "./src/useSoundPortal.ts",
     "./SoundLiveInjector": "./src/SoundLiveInjector.tsx",
     "./sound-processor.js": "./src/sound-processor.js",
-    "./vanilla.js": "./src/vanilla.js"
+    "./vanilla.js": "./src/vanilla.js",
+    "./i18n": "./src/i18n.js"
   },
   "files": [
     "src",

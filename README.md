@@ -1,10 +1,12 @@
 # nls-sound-portal
 
-**Client-only Web Audio + MIDI live injector** for server-rendered / RSC portals.
+**English** · [日本語](README.ja.md) · [中文](README.zh.md)
+
+**Client-only Web Audio + MIDI live injector** for server-rendered / RSC portals. A Visualist overlay for **livecoding artists** and **DJ gamers** — sound, MIDI, and picture in one session.
 
 The rest of the page stays a Server Component. Live audio, MIDI routing, the analyser, and any sequencer or CIM runtime live in `'use client'`. RSC cannot create an `AudioContext` or talk to the audio hardware.
 
-Live demo (GitHub Pages): **https://nonlineari.github.io/nls-sound-portal/**
+Live demo: **https://iama.cc/nls-sound-portal/** · `?lang=en` · `?lang=ja` · `?lang=zh`
 
 NLSAR uses this overlay on `/play` (`http://127.0.0.1:4212/play` when the research node is running).
 

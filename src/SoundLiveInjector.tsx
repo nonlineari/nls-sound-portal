@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useSoundPortal } from './useSoundPortal';
+import { t, detectLang, setLang, onLang, type Lang } from './i18n';
 
 type MidiAccessLike = {
   inputs: Iterable<{ name?: string; onmidimessage: ((e: { data: Uint8Array }) => void) | null }>;
@@ -15,6 +16,8 @@ type Props = {
   workletUrl?: string;
   /** Optional chat send from the overlay (e.g. NLSAR /api/bot). */
   onChat?: (text: string) => void;
+  /** en | ja | zh — defaults to browser / ?lang= / saved choice. */
+  locale?: Lang;
 };
 
 /**
@@ -24,9 +27,12 @@ export default function SoundLiveInjector({
   targetId = 'live-portal',
   workletUrl,
   onChat,
+  locale,
 }: Props) {
   const { resume, nodes, noteOn, noteOff } = useSoundPortal({ workletUrl });
-  const [midiLabel, setMidiLabel] = useState('MIDI off');
+  const [lang, setLangState] = useState<Lang>(() => locale || detectLang());
+  const [midiMode, setMidiMode] = useState<'off' | 'unavailable' | 'none' | 'on'>('off');
+  const [midiNames, setMidiNames] = useState<string[]>([]);
   const [armed, setArmed] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rafRef = useRef(0);
@@ -60,7 +66,7 @@ export default function SoundLiveInjector({
       requestMIDIAccess?: () => Promise<MidiAccessLike>;
     };
     if (!nav.requestMIDIAccess) {
-      setMidiLabel('Web MIDI unavailable — use keys A–K');
+      setMidiMode('unavailable');
       return;
     }
     let cancelled = false;
@@ -75,7 +81,8 @@ export default function SoundLiveInjector({
           else if (status === 128 || (status === 144 && vel === 0)) noteOff();
         };
       }
-      setMidiLabel(names.length ? 'MIDI ' + names.join(', ') : 'MIDI: no inputs — keys A–K');
+      setMidiNames(names);
+      setMidiMode(names.length ? 'on' : 'none');
     });
     return () => {
       cancelled = true;
@@ -103,6 +110,20 @@ export default function SoundLiveInjector({
     };
   }, [armed, noteOn, noteOff]);
 
+  useEffect(() => {
+    if (locale) setLang(locale);
+    return onLang((next: Lang) => setLangState(next));
+  }, [locale]);
+
+  const midiLabel =
+    midiMode === 'unavailable'
+      ? t('midiUnavailable', undefined, lang)
+      : midiMode === 'none'
+        ? t('midiNone', undefined, lang)
+        : midiMode === 'on'
+          ? t('midiOn', { names: midiNames.join(', ') }, lang)
+          : t('midiOff', undefined, lang);
+
   const host =
     typeof document !== 'undefined'
       ? document.getElementById(targetId) || document.body
@@ -118,10 +139,12 @@ export default function SoundLiveInjector({
           setArmed(true);
         }}
       >
-        Arm live audio
+        {t('arm', undefined, lang)}
       </button>
       <canvas ref={canvasRef} width={160} height={36} aria-hidden="true" />
-      <span>{armed ? 'AudioContext running' : 'AudioContext idle (client only)'}</span>
+      <span>
+        {armed ? t('audioRunning', undefined, lang) : t('audioIdle', undefined, lang)}
+      </span>
       <span>{midiLabel}</span>
       {onChat ? (
         <form
@@ -133,7 +156,12 @@ export default function SoundLiveInjector({
             if (input) input.value = '';
           }}
         >
-          <input name="q" type="search" placeholder="chat during play…" autoComplete="off" />
+          <input
+            name="q"
+            type="search"
+            placeholder={t('chatPlaceholder', undefined, lang)}
+            autoComplete="off"
+          />
         </form>
       ) : null}
     </div>,
