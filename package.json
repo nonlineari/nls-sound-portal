@@ -1,0 +1,46 @@
+{
+  "name": "nls-sound-portal",
+  "version": "0.1.0",
+  "description": "Client-only Web Audio + MIDI live injector for RSC/server-rendered portals. One AudioContext per session.",
+  "license": "MIT",
+  "type": "module",
+  "author": "NLS Records / nonlineari",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nonlineari/nls-sound-portal.git"
+  },
+  "homepage": "https://nonlineari.github.io/nls-sound-portal/",
+  "bugs": {
+    "url": "https://github.com/nonlineari/nls-sound-portal/issues"
+  },
+  "keywords": [
+    "webaudio",
+    "webmidi",
+    "rsc",
+    "react",
+    "audiocontext",
+    "audioworklet",
+    "nls",
+    "portal"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./useSoundPortal": "./src/useSoundPortal.ts",
+    "./SoundLiveInjector": "./src/SoundLiveInjector.tsx",
+    "./sound-processor.js": "./src/sound-processor.js",
+    "./vanilla.js": "./src/vanilla.js"
+  },
+  "files": [
+    "src",
+    "LICENSE",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": { "optional": true },
+    "react-dom": { "optional": true }
+  }
+}
